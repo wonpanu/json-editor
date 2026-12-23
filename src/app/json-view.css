@@ -1,0 +1,168 @@
+/* Maps the editor library's variables to the app tokens, so one set of colors covers light and dark mode. */
+:root {
+  --jse-theme: light;
+  --jse-theme-color: var(--primary);
+  --jse-theme-color-highlight: var(--muted-foreground);
+  --jse-background-color: var(--card);
+  --jse-text-color: var(--foreground);
+  --jse-text-color-inverse: var(--primary-foreground);
+  --jse-error-color: var(--status-error);
+  --jse-warning-color: var(--status-warning);
+  --jse-font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --jse-font-family-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --jse-font-size: 14px;
+  --jse-font-size-mono: 13px;
+  --jse-line-height: 20px;
+  --jse-main-border: none;
+  --jse-menu-color: var(--primary-foreground);
+
+  --jse-modal-background: var(--card);
+  --jse-modal-overlay-background: rgb(0 0 0 / 0.5);
+  --jse-modal-code-background: var(--muted);
+  --jse-tooltip-color: var(--foreground);
+  --jse-tooltip-background: var(--popover);
+  --jse-tooltip-border: 1px solid var(--border);
+  --jse-tooltip-action-button-color: var(--primary-foreground);
+  --jse-tooltip-action-button-background: var(--primary);
+
+  --jse-panel-background: var(--card);
+  --jse-panel-color: var(--muted-foreground);
+  --jse-panel-color-readonly: var(--muted-foreground);
+  --jse-panel-border: 1px solid var(--border);
+  --jse-panel-button-color: inherit;
+  --jse-panel-button-background: transparent;
+  --jse-panel-button-color-highlight: var(--foreground);
+  --jse-panel-button-background-highlight: var(--accent);
+
+  --jse-navigation-bar-background: var(--card);
+  --jse-navigation-bar-background-highlight: var(--accent);
+  --jse-navigation-bar-dropdown-color: var(--foreground);
+
+  --jse-context-menu-background: var(--popover);
+  --jse-context-menu-background-highlight: var(--accent);
+  --jse-context-menu-separator-color: var(--border);
+  --jse-context-menu-color: var(--foreground);
+  --jse-context-menu-color-disabled: var(--muted-foreground);
+  --jse-context-menu-pointer-background: var(--muted-foreground);
+  --jse-context-menu-pointer-background-highlight: var(--foreground);
+  --jse-context-menu-pointer-hover-background: var(--accent);
+  --jse-context-menu-pointer-color: var(--card);
+  --jse-context-menu-tip-background: var(--muted);
+
+  --jse-key-color: var(--code-key);
+  --jse-value-color: var(--foreground);
+  --jse-value-color-string: var(--code-string);
+  --jse-value-color-url: var(--code-string);
+  --jse-value-color-number: var(--code-number);
+  --jse-value-color-boolean: var(--code-keyword);
+  --jse-value-color-null: var(--code-keyword);
+  --jse-delimiter-color: var(--muted-foreground);
+  --jse-edit-outline: 2px solid var(--ring);
+
+  --jse-contents-background-color: transparent;
+  --jse-selection-background-color: color-mix(in srgb, var(--ring) 28%, transparent);
+  --jse-selection-background-inactive-color: color-mix(in srgb, var(--ring) 18%, transparent);
+  --jse-hover-background-color: color-mix(in srgb, var(--ring) 10%, transparent);
+  --jse-active-line-background-color: color-mix(in srgb, var(--ring) 8%, transparent);
+  --jse-search-match-color: color-mix(in srgb, var(--diff-changed) 35%, transparent);
+  --jse-search-match-outline: none;
+  --jse-search-match-active-color: color-mix(in srgb, var(--diff-changed) 70%, transparent);
+  --jse-search-match-active-outline: 1px solid var(--diff-changed);
+  --jse-search-match-background-color: color-mix(in srgb, var(--ring) 14%, transparent);
+
+  --jse-collapsed-items-background-color: var(--muted);
+  --jse-collapsed-items-selected-background-color: var(--accent);
+  --jse-collapsed-items-link-color: var(--muted-foreground);
+  --jse-collapsed-items-link-color-highlight: var(--foreground);
+  --jse-tag-background: var(--muted);
+  --jse-tag-color: var(--muted-foreground);
+
+  --jse-input-background: var(--card);
+  --jse-input-border: 1px solid var(--border);
+  --jse-input-border-focus: 1px solid var(--ring);
+  --jse-input-radius: 0.375rem;
+  --jse-button-background: var(--muted);
+  --jse-button-background-highlight: var(--accent);
+  --jse-button-color: var(--foreground);
+  --jse-button-primary-background: var(--primary);
+  --jse-button-primary-background-highlight: var(--muted-foreground);
+  --jse-button-primary-color: var(--primary-foreground);
+  --jse-button-secondary-background: var(--muted);
+  --jse-button-secondary-background-highlight: var(--accent);
+  --jse-button-secondary-color: var(--foreground);
+  --jse-a-color: var(--code-number);
+  --jse-a-color-highlight: var(--foreground);
+  --jse-controls-box-shadow: 0 4px 16px rgb(0 0 0 / 0.16);
+
+  --jse-message-error-background: color-mix(in srgb, var(--status-error) 10%, var(--card));
+  --jse-message-error-color: var(--status-error);
+  --jse-message-warning-background: color-mix(in srgb, var(--status-warning) 12%, var(--card));
+  --jse-message-warning-color: var(--status-warning);
+  --jse-message-success-background: color-mix(in srgb, var(--status-success) 12%, var(--card));
+  --jse-message-success-color: var(--status-success);
+  --jse-message-info-background: var(--muted);
+  --jse-message-info-color: var(--foreground);
+  --jse-message-action-background: transparent;
+  --jse-message-action-background-highlight: var(--accent);
+}
+
+.dark {
+  --jse-theme: dark;
+}
+
+/* The panel toolbar replaces this menu. Dialogs keep theirs. */
+.jse-menu:not(:has(button)) {
+  display: none !important;
+}
+
+.diff-added {
+  --diff-color: var(--diff-added);
+}
+
+.diff-removed {
+  --diff-color: var(--diff-removed);
+}
+
+.diff-changed {
+  --diff-color: var(--diff-changed);
+}
+
+.diff-line-added {
+  --diff-line-color: var(--diff-added);
+}
+
+.diff-line-removed {
+  --diff-line-color: var(--diff-removed);
+}
+
+.diff-line-changed {
+  --diff-line-color: var(--diff-changed);
+}
+
+.cm-editor .cm-line.diff-line {
+  background-color: color-mix(in srgb, var(--diff-line-color) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--diff-line-color);
+}
+
+.diff-text,
+.diff-node {
+  background-color: color-mix(in srgb, var(--diff-color) 20%, transparent);
+}
+
+.diff-node {
+  box-shadow: inset 3px 0 0 var(--diff-color);
+}
+
+/* A collapsed branch that holds a difference. */
+.diff-parent:not(.jse-expanded) {
+  box-shadow: inset 3px 0 0 var(--muted-foreground);
+  background-color: var(--muted);
+}
+
+.diff-text.diff-active {
+  background-color: color-mix(in srgb, var(--diff-color) 45%, transparent);
+}
+
+.diff-node.diff-active {
+  background-color: color-mix(in srgb, var(--diff-color) 38%, transparent);
+}

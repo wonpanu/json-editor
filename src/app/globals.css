@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(240 6% 10%);
+  --surface: hsl(240 5% 98%);
+  --card: hsl(0 0% 100%);
+  --popover: hsl(0 0% 100%);
+  --primary: hsl(240 4% 16%);
+  --primary-foreground: hsl(0 0% 98%);
+  --muted: hsl(240 5% 96%);
+  --muted-foreground: hsl(240 4% 42%);
+  --accent: hsl(240 5% 94%);
+  --border: hsl(240 6% 90%);
+  --ring: hsl(240 5% 50%);
+  --status-success: hsl(163 88% 24%);
+  --status-error: hsl(345 83% 41%);
+  --status-warning: hsl(23 83% 31%);
+  --diff-added: hsl(152 60% 40%);
+  --diff-removed: hsl(350 75% 52%);
+  --diff-changed: hsl(38 92% 46%);
+  --code-key: hsl(240 6% 10%);
+  --code-string: hsl(163 88% 24%);
+  --code-number: hsl(221 70% 44%);
+  --code-keyword: hsl(272 60% 45%);
+  --radius: 0.5rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: hsl(240 6% 10%);
+  --foreground: hsl(240 5% 92%);
+  --surface: hsl(240 7% 7%);
+  --card: hsl(240 6% 10%);
+  --popover: hsl(240 5% 14%);
+  --primary: hsl(240 5% 90%);
+  --primary-foreground: hsl(240 6% 10%);
+  --muted: hsl(240 4% 16%);
+  --muted-foreground: hsl(240 5% 65%);
+  --accent: hsl(240 4% 20%);
+  --border: hsl(240 4% 22%);
+  --ring: hsl(240 5% 60%);
+  --status-success: hsl(156 60% 62%);
+  --status-error: hsl(351 90% 74%);
+  --status-warning: hsl(43 90% 66%);
+  --diff-added: hsl(152 55% 48%);
+  --diff-removed: hsl(350 75% 62%);
+  --diff-changed: hsl(40 90% 56%);
+  --code-key: hsl(240 5% 92%);
+  --code-string: hsl(156 50% 66%);
+  --code-number: hsl(213 85% 74%);
+  --code-keyword: hsl(272 75% 80%);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-status-success: var(--status-success);
+  --color-status-error: var(--status-error);
+  --color-status-warning: var(--status-warning);
+  --radius-md: var(--radius);
+  --radius-xl: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-surface font-sans text-foreground antialiased;
+  }
+}
