@@ -72,6 +72,22 @@ describe('compareJson', () => {
     expect(differences.map(summarize)).toEqual(['removed 0 | ', 'changed 2.n | 1.n'])
   })
 
+  it('should pair an edited item with the most similar one, not the one at the same place', () => {
+    // Arrange
+    const left = `[{"sku":"PEN","title":"Pen","price":1},{"sku":"BAG","title":"Bag","price":24}]`
+    const right = `[{"sku":"BAG","title":"Bag","price":30},{"sku":"CAP","title":"Cap","price":18}]`
+
+    // Act
+    const { differences } = compareJson(left, right)
+
+    // Assert
+    expect(differences.map(summarize)).toEqual([
+      'removed 0 | ',
+      'changed 1.price | 0.price',
+      'added  | 1',
+    ])
+  })
+
   it('should see a difference between large numbers that JavaScript would round together', () => {
     // Arrange
     const left = '{"id": 12345678901234567890}'

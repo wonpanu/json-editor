@@ -60,6 +60,8 @@ export function PanelFileActions({
       <IconAction icon={Eraser} label="Clear this panel" isDisabled={isEmpty} onClick={onClear} />
       <IconAction
         icon={isLeft ? ArrowRight : ArrowLeft}
+        // Below the large breakpoint the panels are stacked, so the arrow points down or up.
+        iconClassName="max-lg:rotate-90"
         label={isLeft ? 'Copy to the right panel' : 'Copy to the left panel'}
         isDisabled={isEmpty}
         onClick={onCopyToOther}

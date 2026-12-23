@@ -23,7 +23,7 @@ export function CompareBar({ canCompare, comparison, activeIndex, onJump }: Comp
   return (
     <section
       aria-label="Comparison"
-      className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b bg-background px-4 py-1.5 text-sm"
+      className="sticky top-0 z-10 flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b bg-background px-4 py-1.5 text-sm"
     >
       <div role="status" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
         {!canCompare && (

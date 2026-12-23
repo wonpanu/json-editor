@@ -1,9 +1,11 @@
 import type { LucideIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 interface IconActionProps {
   icon: LucideIcon
+  iconClassName?: string
   label: string
   /** Shown next to the icon from the medium panel width up. */
   text?: string
@@ -14,6 +16,7 @@ interface IconActionProps {
 
 export function IconAction({
   icon: Icon,
+  iconClassName,
   label,
   text,
   hint,
@@ -30,7 +33,7 @@ export function IconAction({
           disabled={isDisabled}
           onClick={onClick}
         >
-          <Icon aria-hidden />
+          <Icon className={cn(iconClassName)} aria-hidden />
           {text !== undefined && <span className="hidden @lg:inline">{text}</span>}
         </Button>
       </Tooltip.Trigger>

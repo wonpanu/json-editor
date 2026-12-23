@@ -94,7 +94,13 @@ export function compareJson(leftText: string, rightText: string): Comparison {
   function compareArrays(left: Position, right: Position) {
     const leftItems = left.node.children ?? []
     const rightItems = right.node.children ?? []
-    const alignedItems = alignArrayItems(leftItems.map(getLeftId), rightItems.map(getRightId))
+    const leftParts = leftItems.map((item) => getObjectParts(item, getLeftId))
+    const rightParts = rightItems.map((item) => getObjectParts(item, getRightId))
+    const alignedItems = alignArrayItems(
+      leftItems.map(getLeftId),
+      rightItems.map(getRightId),
+      (leftIndex, rightIndex) => getOverlap(leftParts[leftIndex], rightParts[rightIndex]),
+    )
     alignedItems.forEach(({ leftIndex, rightIndex }) => {
       compareChildren(left, right, getItem(left, leftIndex), getItem(right, rightIndex))
     })
@@ -105,6 +111,21 @@ export function compareJson(leftText: string, rightText: string): Comparison {
     { node: parseJsonTree(rightText), path: [] },
   )
   return { differences, counts }
+}
+
+function getObjectParts(node: JsonNode, getId: (node: JsonNode) => number): Set<string> {
+  if (node.type !== 'object') {
+    return new Set()
+  }
+  return new Set(getProperties(node).map(({ key, valueNode }) => `${getId(valueNode)}:${key}`))
+}
+
+/** The share of properties that two objects have in common, from 0 to 1. */
+function getOverlap(left: Set<string> | undefined, right: Set<string> | undefined): number {
+  if (left === undefined || right === undefined || left.size === 0 || right.size === 0) {
+    return 0
+  }
+  return left.intersection(right).size / Math.max(left.size, right.size)
 }
 
 function getChildrenByKey({ node, path }: Position): Map<string, Position> {
