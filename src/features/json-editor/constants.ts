@@ -13,4 +13,8 @@ export const REWRITE_ACTION = {
 } as const
 export type RewriteAction = (typeof REWRITE_ACTION)[keyof typeof REWRITE_ACTION]
 
+export const FORMAT_STYLE = { EXPANDED: 'expanded', COMPACT: 'compact' } as const
+export type FormatStyle = (typeof FORMAT_STYLE)[keyof typeof FORMAT_STYLE]
+
 export const INDENTATION = '  '
+export const COMPACT_LINE_LIMIT = 80

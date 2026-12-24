@@ -2,7 +2,10 @@
 
 A JSON editor that runs in your browser. It has two panels side by side, and you can edit each one as text or as a tree.
 
-- Format, minify, sort keys, search, undo and redo
+- Format in two styles, minify, sort keys, search, undo and redo
+  - **Expanded** puts every property and item on its own line
+  - **Compact** keeps an object or array on one line when the whole line fits in 80 characters
+  - The arrow next to Format picks the style. The browser remembers it, and Sort keys uses it too
 - Shows the line and column of an error
 - Compares the two panels and jumps between the differences. Key order does not count as a difference
 - Opens and saves files, and copies one panel to the other

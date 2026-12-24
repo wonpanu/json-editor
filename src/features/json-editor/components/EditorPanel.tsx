@@ -1,5 +1,11 @@
 import type { RefObject } from 'react'
-import { PANEL_LABELS, type PanelId, type RewriteAction, type ViewMode } from '../constants'
+import {
+  PANEL_LABELS,
+  type FormatStyle,
+  type PanelId,
+  type RewriteAction,
+  type ViewMode,
+} from '../constants'
 import type { HistoryState } from '../editor/createPanelEditor'
 import type { PanelSnapshot } from '../hooks/useJsonPanel'
 import { PanelFileActions } from './PanelFileActions'
@@ -15,7 +21,8 @@ interface EditorPanelProps {
   history: HistoryState
   snapshot: PanelSnapshot
   fileName: string | null
-  handleRewrite: (action: RewriteAction) => void
+  formatStyle: FormatStyle
+  handleRewrite: (action: RewriteAction, formatStyle: FormatStyle) => void
   handleModeChange: (mode: ViewMode) => void
   handleUndo: () => void
   handleRedo: () => void
@@ -26,6 +33,7 @@ interface EditorPanelProps {
   handleCopy: () => void
   handleClear: () => void
   onCopyToOther: () => void
+  onFormatStyleChange: (formatStyle: FormatStyle) => void
 }
 
 export function EditorPanel({
@@ -37,6 +45,7 @@ export function EditorPanel({
   history,
   snapshot,
   fileName,
+  formatStyle,
   handleRewrite,
   handleModeChange,
   handleUndo,
@@ -48,6 +57,7 @@ export function EditorPanel({
   handleCopy,
   handleClear,
   onCopyToOther,
+  onFormatStyleChange,
 }: EditorPanelProps) {
   return (
     <section
@@ -72,8 +82,10 @@ export function EditorPanel({
         status={snapshot.status}
         isReady={isReady}
         isRewriting={isRewriting}
+        formatStyle={formatStyle}
         onModeChange={handleModeChange}
         onRewrite={handleRewrite}
+        onFormatStyleChange={onFormatStyleChange}
         onSearch={handleSearch}
         onUndo={handleUndo}
         onRedo={handleRedo}

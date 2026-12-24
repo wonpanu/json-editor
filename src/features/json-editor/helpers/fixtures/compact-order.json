@@ -1,0 +1,17 @@
+{
+  "orderId": 1001,
+  "status": "pending",
+  "customer": {
+    "name": "สมชาย ใจดี",
+    "email": "somchai@example.com",
+    "phone": "0812345678"
+  },
+  "items": [
+    { "sku": "A-01", "name": "เสื้อยืด", "qty": 2, "price": 250 },
+    { "sku": "B-02", "name": "หมวก", "qty": 1, "price": 190 }
+  ],
+  "total": 690,
+  "paid": false,
+  "coupon": null,
+  "tags": ["new", "online"]
+}

@@ -36,3 +36,12 @@ export async function expectText(page: Page, name: PanelName, text: string) {
     )
     .toBe(text)
 }
+
+export async function chooseFormatStyle(
+  page: Page,
+  name: PanelName,
+  style: 'Expanded' | 'Compact',
+) {
+  await clickAction(page, name, 'Format style')
+  await page.getByRole('menuitemradio', { name: style }).click()
+}

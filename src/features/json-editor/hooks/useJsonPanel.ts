@@ -5,6 +5,7 @@ import { formatByteSize } from '@/utils/formatByteSize'
 import {
   PANEL_LABELS,
   VIEW_MODE,
+  type FormatStyle,
   type PanelId,
   type RewriteAction,
   type ViewMode,
@@ -110,11 +111,11 @@ export function useJsonPanel(panelId: PanelId) {
     [],
   )
 
-  async function handleRewrite(action: RewriteAction) {
+  async function handleRewrite(action: RewriteAction, formatStyle: FormatStyle) {
     const text = getText()
     setIsRewriting(true)
     try {
-      const rewrittenText = await jsonWorkerClient.rewrite(text, action)
+      const rewrittenText = await jsonWorkerClient.rewrite(text, action, formatStyle)
       if (getText() !== text) {
         toast.info('The text changed in the meantime, so nothing was rewritten. Try again.')
         return

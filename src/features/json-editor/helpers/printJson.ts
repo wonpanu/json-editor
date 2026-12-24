@@ -1,3 +1,4 @@
+import { measureOneLine } from './measureOneLine'
 import {
   getProperties,
   getSourceText,
@@ -7,53 +8,91 @@ import {
 } from './parseJsonTree'
 
 export interface PrintJsonOptions {
+  /** An empty string prints the whole document without any spacing. */
   indentation: string
+  /** Objects and arrays below the top level stay on one line when that line is at most this long. */
+  oneLineLimit?: number
   shouldSortKeys: boolean
 }
 
+interface PrintItem {
+  /** The key and colon of a property. Empty for an array item. */
+  prefix: string
+  node: JsonNode
+}
+
+interface Spacing {
+  start: string
+  between: string
+  end: string
+}
+
+const NO_SPACING: Spacing = { start: '', between: ',', end: '' }
+const ONE_LINE_ARRAY_SPACING: Spacing = { start: '', between: ', ', end: '' }
+const ONE_LINE_OBJECT_SPACING: Spacing = { start: ' ', between: ', ', end: ' ' }
+
 /** Copies every key and value from the source text as written, so large numbers and key order survive. */
-export function printJson(text: string, { indentation, shouldSortKeys }: PrintJsonOptions): string {
+export function printJson(
+  text: string,
+  { indentation, oneLineLimit = 0, shouldSortKeys }: PrintJsonOptions,
+): string {
+  const root = parseJsonTree(text)
+  const oneLineLengths = oneLineLimit > 0 ? measureOneLine(root) : null
   const isMinified = indentation === ''
+  const colon = isMinified ? ':' : ': '
   const parts: string[] = []
 
-  function printItems(brackets: string, printers: (() => void)[], lineStart: string) {
-    const itemLineStart = lineStart + indentation
-    parts.push(brackets.charAt(0))
-    printers.forEach((printItem, itemIndex) => {
-      if (itemIndex > 0) parts.push(',')
-      if (!isMinified) parts.push('\n', itemLineStart)
-      printItem()
-    })
-    if (printers.length > 0 && !isMinified) parts.push('\n', lineStart)
-    parts.push(brackets.charAt(1))
-  }
-
-  function printNode(node: JsonNode, lineStart: string) {
-    const childLineStart = lineStart + indentation
-
+  function toPrintItems(node: JsonNode): PrintItem[] {
     if (node.type === 'array') {
-      const items = node.children ?? []
-      printItems(
-        '[]',
-        items.map((item) => () => printNode(item, childLineStart)),
-        lineStart,
-      )
-      return
+      return (node.children ?? []).map((item) => ({ prefix: '', node: item }))
     }
-    if (node.type === 'object') {
-      const properties = getProperties(node)
-      const orderedProperties = shouldSortKeys ? properties.toSorted(compareKeys) : properties
-      const printers = orderedProperties.map(({ keyNode, valueNode }) => () => {
-        parts.push(getSourceText(text, keyNode), isMinified ? ':' : ': ')
-        printNode(valueNode, childLineStart)
-      })
-      printItems('{}', printers, lineStart)
-      return
-    }
-    parts.push(getSourceText(text, node))
+    const properties = getProperties(node)
+    const orderedProperties = shouldSortKeys ? properties.toSorted(compareKeys) : properties
+    return orderedProperties.map(({ keyNode, valueNode }) => ({
+      prefix: getSourceText(text, keyNode) + colon,
+      node: valueNode,
+    }))
   }
 
-  printNode(parseJsonTree(text), '')
+  function getSpacing(node: JsonNode, lineStart: string, isOnOneLine: boolean): Spacing {
+    if (isMinified) return NO_SPACING
+    if (isOnOneLine) {
+      return node.type === 'array' ? ONE_LINE_ARRAY_SPACING : ONE_LINE_OBJECT_SPACING
+    }
+    const itemStart = `\n${lineStart}${indentation}`
+    return { start: itemStart, between: `,${itemStart}`, end: `\n${lineStart}` }
+  }
+
+  function fitsOnOneLine(node: JsonNode, usedLength: number): boolean {
+    const oneLineLength = oneLineLengths?.get(node)
+    return oneLineLength !== undefined && usedLength + oneLineLength <= oneLineLimit
+  }
+
+  function printNode(node: JsonNode, lineStart: string, isOnOneLine: boolean) {
+    if (node.type !== 'array' && node.type !== 'object') {
+      parts.push(getSourceText(text, node))
+      return
+    }
+    const brackets = node.type === 'array' ? '[]' : '{}'
+    const items = toPrintItems(node)
+    if (items.length === 0) {
+      parts.push(brackets)
+      return
+    }
+    const spacing = getSpacing(node, lineStart, isOnOneLine)
+    const itemLineStart = lineStart + indentation
+    parts.push(brackets.charAt(0), spacing.start)
+    items.forEach((item, itemIndex) => {
+      const commaLength = itemIndex < items.length - 1 ? 1 : 0
+      const usedLength = itemLineStart.length + item.prefix.length + commaLength
+      if (itemIndex > 0) parts.push(spacing.between)
+      parts.push(item.prefix)
+      printNode(item.node, itemLineStart, isOnOneLine || fitsOnOneLine(item.node, usedLength))
+    })
+    parts.push(spacing.end, brackets.charAt(1))
+  }
+
+  printNode(root, '', false)
   return parts.join('')
 }
 

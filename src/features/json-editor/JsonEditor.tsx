@@ -8,6 +8,7 @@ import { CompareBar } from './components/CompareBar'
 import { EditorPanel } from './components/EditorPanel'
 import { PANEL_ID } from './constants'
 import { useComparison } from './hooks/useComparison'
+import { useFormatStyle } from './hooks/useFormatStyle'
 import { useJsonPanel } from './hooks/useJsonPanel'
 import { usePanelFile } from './hooks/usePanelFile'
 
@@ -16,6 +17,7 @@ export function JsonEditor() {
   const right = useJsonPanel(PANEL_ID.RIGHT)
   const leftFile = usePanelFile({ panelId: PANEL_ID.LEFT, ...left })
   const rightFile = usePanelFile({ panelId: PANEL_ID.RIGHT, ...right })
+  const { formatStyle, handleFormatStyleChange } = useFormatStyle()
   const comparison = useComparison(left.snapshot, right.snapshot)
   const { differences, activeDifference } = comparison
   const { showDifferences: showLeftDifferences } = left
@@ -56,12 +58,16 @@ export function JsonEditor() {
           panelId={PANEL_ID.LEFT}
           {...left}
           {...leftFile}
+          formatStyle={formatStyle}
+          onFormatStyleChange={handleFormatStyleChange}
           onCopyToOther={() => right.replaceText(left.getText())}
         />
         <EditorPanel
           panelId={PANEL_ID.RIGHT}
           {...right}
           {...rightFile}
+          formatStyle={formatStyle}
+          onFormatStyleChange={handleFormatStyleChange}
           onCopyToOther={() => left.replaceText(right.getText())}
         />
       </main>
