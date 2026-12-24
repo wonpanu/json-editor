@@ -1,6 +1,6 @@
-import type { FormatStyle, RewriteAction } from '../constants'
 import type { Comparison } from '../helpers/compareJson'
 import type { JsonError } from '../helpers/findJsonError'
+import type { RewriteOptions } from '../helpers/rewriteJson'
 import { WORKER_TASK, type WorkerRequest, type WorkerResponse, type WorkerTask } from './protocol'
 
 interface PendingTask {
@@ -16,8 +16,8 @@ let nextId = 0
 export const jsonWorkerClient = {
   findError: (text: string) =>
     runInWorker({ type: WORKER_TASK.FIND_ERROR, text }) as Promise<JsonError | null>,
-  rewrite: (text: string, action: RewriteAction, formatStyle: FormatStyle) =>
-    runInWorker({ type: WORKER_TASK.REWRITE, text, action, formatStyle }) as Promise<string>,
+  rewrite: (text: string, options: RewriteOptions) =>
+    runInWorker({ type: WORKER_TASK.REWRITE, text, options }) as Promise<string>,
   compare: (leftText: string, rightText: string) =>
     runInWorker({ type: WORKER_TASK.COMPARE, leftText, rightText }) as Promise<Comparison>,
 }

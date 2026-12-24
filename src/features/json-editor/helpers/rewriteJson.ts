@@ -1,22 +1,17 @@
-import {
-  COMPACT_LINE_LIMIT,
-  FORMAT_STYLE,
-  INDENTATION,
-  REWRITE_ACTION,
-  type FormatStyle,
-  type RewriteAction,
-} from '../constants'
-import { printJson } from './printJson'
+import { COMPACT_LINE_LIMIT, INDENTATION, JSON_LAYOUT, type JsonLayout } from '../constants'
+import { printJson, type PrintJsonOptions } from './printJson'
 
-export function rewriteJson(text: string, action: RewriteAction, formatStyle: FormatStyle): string {
-  const oneLineLimit = formatStyle === FORMAT_STYLE.COMPACT ? COMPACT_LINE_LIMIT : 0
+export interface RewriteOptions {
+  layout: JsonLayout
+  shouldSortKeys: boolean
+}
 
-  switch (action) {
-    case REWRITE_ACTION.FORMAT:
-      return printJson(text, { indentation: INDENTATION, oneLineLimit, shouldSortKeys: false })
-    case REWRITE_ACTION.MINIFY:
-      return printJson(text, { indentation: '', shouldSortKeys: false })
-    case REWRITE_ACTION.SORT_KEYS:
-      return printJson(text, { indentation: INDENTATION, oneLineLimit, shouldSortKeys: true })
-  }
+const LAYOUT_SPACING: Record<JsonLayout, Omit<PrintJsonOptions, 'shouldSortKeys'>> = {
+  [JSON_LAYOUT.EXPANDED]: { indentation: INDENTATION },
+  [JSON_LAYOUT.COMPACT]: { indentation: INDENTATION, oneLineLimit: COMPACT_LINE_LIMIT },
+  [JSON_LAYOUT.MINIFIED]: { indentation: '' },
+}
+
+export function rewriteJson(text: string, { layout, shouldSortKeys }: RewriteOptions): string {
+  return printJson(text, { ...LAYOUT_SPACING[layout], shouldSortKeys })
 }

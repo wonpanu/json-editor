@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFormatStyle, saveFormatStyle } from './savedFormatStyle'
+import { readSpacedLayout, saveSpacedLayout } from './savedLayout'
 
 function createStorage(entries: Record<string, string> = {}) {
   const values = new Map(Object.entries(entries))
@@ -9,28 +9,28 @@ function createStorage(entries: Record<string, string> = {}) {
   }
 }
 
-describe('readFormatStyle', () => {
+describe('readSpacedLayout', () => {
   it('should start with expanded', () => {
     // Arrange
     const storage = createStorage()
 
     // Act
-    const formatStyle = readFormatStyle(storage)
+    const layout = readSpacedLayout(storage)
 
     // Assert
-    expect(formatStyle).toBe('expanded')
+    expect(layout).toBe('expanded')
   })
 
   it('should return the saved choice', () => {
     // Arrange
     const storage = createStorage()
-    saveFormatStyle(storage, 'compact')
+    saveSpacedLayout(storage, 'compact')
 
     // Act
-    const formatStyle = readFormatStyle(storage)
+    const layout = readSpacedLayout(storage)
 
     // Assert
-    expect(formatStyle).toBe('compact')
+    expect(layout).toBe('compact')
   })
 
   it('should ignore a saved value it does not know', () => {
@@ -38,9 +38,9 @@ describe('readFormatStyle', () => {
     const storage = createStorage({ 'json-editor:format-style': 'wide' })
 
     // Act
-    const formatStyle = readFormatStyle(storage)
+    const layout = readSpacedLayout(storage)
 
     // Assert
-    expect(formatStyle).toBe('expanded')
+    expect(layout).toBe('expanded')
   })
 })

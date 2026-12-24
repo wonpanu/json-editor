@@ -13,12 +13,12 @@ test.beforeEach(async ({ page }) => {
   await openEditor(page)
 })
 
-test('should format, minify and sort keys without changing a large number', async ({ page }) => {
+test('should expand, minify and sort keys without changing a large number', async ({ page }) => {
   // Arrange
   await typeJson(page, 'Left', '{"b":12345678901234567890,"a":1.0}')
 
   // Act and Assert
-  await clickAction(page, 'Left', 'Format')
+  await clickAction(page, 'Left', 'Expanded')
   await expectText(page, 'Left', '{\n  "b": 12345678901234567890,\n  "a": 1.0\n}')
   await clickAction(page, 'Left', 'Sort keys')
   await expectText(page, 'Left', '{\n  "a": 1.0,\n  "b": 12345678901234567890\n}')
@@ -26,10 +26,10 @@ test('should format, minify and sort keys without changing a large number', asyn
   await expectText(page, 'Left', '{"a":1.0,"b":12345678901234567890}')
 })
 
-test('should undo and redo a format', async ({ page }) => {
+test('should undo and redo a layout', async ({ page }) => {
   // Arrange
   await typeJson(page, 'Left', '[1,2]')
-  await clickAction(page, 'Left', 'Format')
+  await clickAction(page, 'Left', 'Expanded')
   await expectText(page, 'Left', '[\n  1,\n  2\n]')
 
   // Act and Assert
@@ -45,7 +45,7 @@ test('should show the line and column of an error and jump there', async ({ page
   const errorButton = getPanel(page, 'Left').getByRole('button', { name: 'Line 3, column 3' })
   await expect(errorButton).toBeVisible()
   await expect(
-    getPanel(page, 'Left').getByRole('button', { name: 'Format', exact: true }),
+    getPanel(page, 'Left').getByRole('button', { name: 'Expanded', exact: true }),
   ).toBeDisabled()
 
   // Act

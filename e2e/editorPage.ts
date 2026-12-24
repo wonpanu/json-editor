@@ -37,11 +37,9 @@ export async function expectText(page: Page, name: PanelName, text: string) {
     .toBe(text)
 }
 
-export async function chooseFormatStyle(
-  page: Page,
-  name: PanelName,
-  style: 'Expanded' | 'Compact',
-) {
-  await clickAction(page, name, 'Format style')
-  await page.getByRole('menuitemradio', { name: style }).click()
+export async function expectSelectedLayout(page: Page, name: PanelName, layout: string | null) {
+  const selected = getPanel(page, name)
+    .getByRole('group', { name: 'Layout' })
+    .getByRole('button', { pressed: true })
+  await expect(selected).toHaveText(layout === null ? [] : [layout])
 }

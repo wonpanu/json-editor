@@ -5,6 +5,7 @@ import { INDENTATION, VIEW_MODE, type PanelId, type ViewMode } from '../constant
 import { buildTreeClassNames } from '../helpers/buildTreeClassNames'
 import type { Difference } from '../helpers/compareJson'
 import { scrollToOffset, showTextHighlights } from './textHighlights'
+import { watchTextChanges } from './watchTextChanges'
 
 export interface HistoryState {
   canUndo: boolean
@@ -95,7 +96,15 @@ export async function createPanelEditor(options: PanelEditorOptions): Promise<Pa
     editor.updateProps({ mode: newMode as Mode })
     onModeChange(newMode)
     // The library mounts the new view after this call.
-    requestAnimationFrame(renderDifferences)
+    requestAnimationFrame(() => {
+      watchTyping()
+      renderDifferences()
+    })
+  }
+
+  function watchTyping() {
+    const textView = findTextView()
+    if (textView !== null) watchTextChanges(textView, onTextChange)
   }
 
   function getText(): string {
@@ -134,6 +143,8 @@ export async function createPanelEditor(options: PanelEditorOptions): Promise<Pa
     }
     void editor.scrollTo(path)
   }
+
+  watchTyping()
 
   return {
     getText,

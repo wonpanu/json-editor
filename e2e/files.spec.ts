@@ -69,7 +69,7 @@ test('should send no request to another host', async ({ page }) => {
   // Act
   await page.reload()
   await typeJson(page, 'Left', '{"secret":"value"}')
-  await clickAction(page, 'Left', 'Format')
+  await clickAction(page, 'Left', 'Expanded')
 
   // Assert
   requestedHosts.delete('')

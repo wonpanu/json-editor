@@ -12,7 +12,7 @@ describe('rewriteJson', () => {
     const text = '{"name":"Ada","tags":["x",{"y":null}]}'
 
     // Act
-    const formatted = rewriteJson(text, 'format', 'expanded')
+    const formatted = rewriteJson(text, { layout: 'expanded', shouldSortKeys: false })
 
     // Assert
     expect(formatted).toBe(
@@ -25,7 +25,7 @@ describe('rewriteJson', () => {
     const text = '{"a":{ },"b":[\n]}'
 
     // Act
-    const formatted = rewriteJson(text, 'format', 'expanded')
+    const formatted = rewriteJson(text, { layout: 'expanded', shouldSortKeys: false })
 
     // Assert
     expect(formatted).toBe('{\n  "a": {},\n  "b": []\n}')
@@ -36,7 +36,7 @@ describe('rewriteJson', () => {
     const text = '[12345678901234567890, 0.1000, 1e400, -0]'
 
     // Act
-    const minified = rewriteJson(text, 'minify', 'expanded')
+    const minified = rewriteJson(text, { layout: 'minified', shouldSortKeys: false })
 
     // Assert
     expect(minified).toBe('[12345678901234567890,0.1000,1e400,-0]')
@@ -47,7 +47,7 @@ describe('rewriteJson', () => {
     const text = '{"b": 1, "10": 2, "2": 3}'
 
     // Act
-    const minified = rewriteJson(text, 'minify', 'expanded')
+    const minified = rewriteJson(text, { layout: 'minified', shouldSortKeys: false })
 
     // Assert
     expect(minified).toBe('{"b":1,"10":2,"2":3}')
@@ -58,7 +58,7 @@ describe('rewriteJson', () => {
     const text = String.raw`{ "a b" : "caf\u00e9 \" { , } \n" }`
 
     // Act
-    const minified = rewriteJson(text, 'minify', 'expanded')
+    const minified = rewriteJson(text, { layout: 'minified', shouldSortKeys: false })
 
     // Assert
     expect(minified).toBe(String.raw`{"a b":"caf\u00e9 \" { , } \n"}`)
@@ -69,7 +69,7 @@ describe('rewriteJson', () => {
     const text = '{"b":[{"d":1,"c":2},3,1],"a":0}'
 
     // Act
-    const sorted = rewriteJson(text, 'sort_keys', 'expanded')
+    const sorted = rewriteJson(text, { layout: 'expanded', shouldSortKeys: true })
 
     // Assert
     expect(sorted).toBe(
@@ -82,7 +82,7 @@ describe('rewriteJson', () => {
     const text = '  "hello"\n'
 
     // Act
-    const formatted = rewriteJson(text, 'format', 'expanded')
+    const formatted = rewriteJson(text, { layout: 'expanded', shouldSortKeys: false })
 
     // Assert
     expect(formatted).toBe('"hello"')
@@ -93,10 +93,10 @@ describe('rewriteJson in the compact style', () => {
   it('should give a compact file back after it was expanded', () => {
     // Arrange
     const compactText = readFixture('compact-order.json')
-    const expandedText = rewriteJson(compactText, 'format', 'expanded')
+    const expandedText = rewriteJson(compactText, { layout: 'expanded', shouldSortKeys: false })
 
     // Act
-    const formatted = rewriteJson(expandedText, 'format', 'compact')
+    const formatted = rewriteJson(expandedText, { layout: 'compact', shouldSortKeys: false })
 
     // Assert
     expect(expandedText).toContain('"tags": [\n    "new",\n    "online"\n  ]')
@@ -106,10 +106,10 @@ describe('rewriteJson in the compact style', () => {
   it('should give a compact file with a nested one-line object back after it was expanded', () => {
     // Arrange
     const compactText = readFixture('compact-order-edited.json')
-    const expandedText = rewriteJson(compactText, 'format', 'expanded')
+    const expandedText = rewriteJson(compactText, { layout: 'expanded', shouldSortKeys: false })
 
     // Act
-    const formatted = rewriteJson(expandedText, 'format', 'compact')
+    const formatted = rewriteJson(expandedText, { layout: 'compact', shouldSortKeys: false })
 
     // Assert
     expect(expandedText).toContain('"address": {\n      "city": "กรุงเทพ",')
@@ -122,7 +122,10 @@ describe('rewriteJson in the compact style', () => {
     const tooLong = `{ "key": "${'x'.repeat(64)}" }`
 
     // Act
-    const formatted = rewriteJson(`[[${fitting}],[${tooLong}]]`, 'format', 'compact')
+    const formatted = rewriteJson(`[[${fitting}],[${tooLong}]]`, {
+      layout: 'compact',
+      shouldSortKeys: false,
+    })
 
     // Assert
     expect(formatted.split('\n')).toEqual([
@@ -144,7 +147,10 @@ describe('rewriteJson in the compact style', () => {
     const value = `["${'x'.repeat(69)}"]`
 
     // Act
-    const formatted = rewriteJson(`{"a":${value},"b":${value}}`, 'format', 'compact')
+    const formatted = rewriteJson(`{"a":${value},"b":${value}}`, {
+      layout: 'compact',
+      shouldSortKeys: false,
+    })
 
     // Assert
     expect(formatted).toBe(`{\n  "a": [\n    "${'x'.repeat(69)}"\n  ],\n  "b": ${value}\n}`)
@@ -155,7 +161,9 @@ describe('rewriteJson in the compact style', () => {
     const texts = ['{"a":1}', '[1,2]', '{ }', '[ ]']
 
     // Act
-    const formatted = texts.map((text) => rewriteJson(text, 'format', 'compact'))
+    const formatted = texts.map((text) =>
+      rewriteJson(text, { layout: 'compact', shouldSortKeys: false }),
+    )
 
     // Assert
     expect(formatted).toEqual(['{\n  "a": 1\n}', '[\n  1,\n  2\n]', '{}', '[]'])
@@ -166,7 +174,7 @@ describe('rewriteJson in the compact style', () => {
     const text = String.raw`{"r":{"b":12345678901234567890,"10":[1.0,{}],"2":{"c":"\u00e9"}}}`
 
     // Act
-    const formatted = rewriteJson(text, 'format', 'compact')
+    const formatted = rewriteJson(text, { layout: 'compact', shouldSortKeys: false })
 
     // Assert
     expect(formatted).toBe(
@@ -181,20 +189,9 @@ describe('rewriteJson in the compact style', () => {
     const text = '{"b":[{"d":1,"c":2},3],"a":0}'
 
     // Act
-    const sorted = rewriteJson(text, 'sort_keys', 'compact')
+    const sorted = rewriteJson(text, { layout: 'compact', shouldSortKeys: true })
 
     // Assert
     expect(sorted).toBe('{\n  "a": 0,\n  "b": [{ "c": 2, "d": 1 }, 3]\n}')
-  })
-
-  it('should minify the same way as before', () => {
-    // Arrange
-    const text = '{ "a": [1, 2] }'
-
-    // Act
-    const minified = rewriteJson(text, 'minify', 'compact')
-
-    // Assert
-    expect(minified).toBe('{"a":[1,2]}')
   })
 })

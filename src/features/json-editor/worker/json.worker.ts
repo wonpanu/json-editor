@@ -22,7 +22,7 @@ function runTask(task: WorkerTask) {
     case WORKER_TASK.FIND_ERROR:
       return findJsonError(task.text)
     case WORKER_TASK.REWRITE:
-      return rewriteJson(task.text, task.action, task.formatStyle)
+      return rewriteJson(task.text, task.options)
     case WORKER_TASK.COMPARE:
       return compareJson(task.leftText, task.rightText)
   }

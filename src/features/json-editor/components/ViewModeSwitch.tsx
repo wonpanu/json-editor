@@ -1,4 +1,6 @@
 import { ToggleGroup } from 'radix-ui'
+import { SEGMENT_ITEM, SEGMENT_TRACK } from '@/components/segmentStyles'
+import { cn } from '@/utils/cn'
 import { VIEW_MODE, type ViewMode } from '../constants'
 
 interface ViewModeSwitchProps {
@@ -24,15 +26,11 @@ export function ViewModeSwitch({ mode, isDisabled, onModeChange }: ViewModeSwitc
       value={mode}
       disabled={isDisabled}
       aria-label="View"
-      className="mr-1 flex h-8 items-center rounded-md bg-muted p-0.5"
+      className={cn(SEGMENT_TRACK)}
       onValueChange={handleValueChange}
     >
       {VIEW_MODE_OPTIONS.map(({ value, label }) => (
-        <ToggleGroup.Item
-          key={value}
-          value={value}
-          className="h-7 cursor-pointer rounded-[6px] px-3 text-sm font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm"
-        >
+        <ToggleGroup.Item key={value} value={value} className={cn(SEGMENT_ITEM)}>
           {label}
         </ToggleGroup.Item>
       ))}

@@ -1,4 +1,4 @@
-import type { FormatStyle, RewriteAction } from '../constants'
+import type { RewriteOptions } from '../helpers/rewriteJson'
 
 export const WORKER_TASK = {
   FIND_ERROR: 'find_error',
@@ -11,8 +11,7 @@ export type WorkerTask =
   | {
       type: typeof WORKER_TASK.REWRITE
       text: string
-      action: RewriteAction
-      formatStyle: FormatStyle
+      options: RewriteOptions
     }
   | { type: typeof WORKER_TASK.COMPARE; leftText: string; rightText: string }
 

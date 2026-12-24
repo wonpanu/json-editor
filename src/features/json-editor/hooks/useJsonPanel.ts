@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
-import { toast } from 'sonner'
 import { formatByteSize } from '@/utils/formatByteSize'
-import {
-  PANEL_LABELS,
-  VIEW_MODE,
-  type FormatStyle,
-  type PanelId,
-  type RewriteAction,
-  type ViewMode,
-} from '../constants'
+import { PANEL_LABELS, VIEW_MODE, type PanelId, type ViewMode } from '../constants'
 import { createPanelEditor, type HistoryState, type PanelEditor } from '../editor/createPanelEditor'
 import type { Difference } from '../helpers/compareJson'
 import { PANEL_STATUS, toPanelStatus, type PanelStatus } from '../helpers/panelStatus'
 import { readSavedText, saveText } from '../helpers/savedText'
 import { jsonWorkerClient } from '../worker/jsonWorkerClient'
+import { usePanelRewrite } from './usePanelRewrite'
 
 export interface PanelSnapshot {
   text: string
@@ -36,16 +29,22 @@ export function useJsonPanel(panelId: PanelId) {
   const editorRef = useRef<PanelEditor | null>(null)
   const latestCheckRef = useRef(0)
   const [isReady, setIsReady] = useState(false)
-  const [isRewriting, setIsRewriting] = useState(false)
   const [mode, setMode] = useState<ViewMode>(VIEW_MODE.TEXT)
   const [history, setHistory] = useState<HistoryState>({ canUndo: false, canRedo: false })
   const [snapshot, setSnapshot] = useState<PanelSnapshot>(EMPTY_SNAPSHOT)
   const { resolvedTheme } = useTheme()
+  const getText = useCallback(() => editorRef.current?.getText() ?? '', [])
+  const replaceText = useCallback((text: string) => editorRef.current?.replaceText(text), [])
+  const {
+    handleTextChange: trackTextChange,
+    handleTextChecked: trackCheckedText,
+    ...rewrite
+  } = usePanelRewrite({ getText, replaceText })
 
   const checkText = useCallback(async () => {
     latestCheckRef.current += 1
     const checkId = latestCheckRef.current
-    const text = editorRef.current?.getText() ?? ''
+    const text = getText()
     const isSaved = saveText(window.localStorage, panelId, text)
     const isBlank = text.trim() === ''
     const error = isBlank ? null : await jsonWorkerClient.findError(text)
@@ -53,8 +52,10 @@ export function useJsonPanel(panelId: PanelId) {
       return
     }
     const sizeLabel = formatByteSize(new Blob([text]).size)
-    setSnapshot({ text, status: toPanelStatus(text, error), sizeLabel, isSaved })
-  }, [panelId])
+    const status = toPanelStatus(text, error)
+    setSnapshot({ text, status, sizeLabel, isSaved })
+    trackCheckedText({ text, isValid: status.kind === PANEL_STATUS.VALID })
+  }, [panelId, getText, trackCheckedText])
 
   useEffect(() => {
     const container = containerRef.current
@@ -66,7 +67,12 @@ export function useJsonPanel(panelId: PanelId) {
 
     function handleTextChange() {
       latestCheckRef.current += 1
-      setSnapshot((current) => ({ ...current, status: { kind: PANEL_STATUS.CHECKING } }))
+      trackTextChange()
+      setSnapshot((current) =>
+        current.status.kind === PANEL_STATUS.CHECKING
+          ? current
+          : { ...current, status: { kind: PANEL_STATUS.CHECKING } },
+      )
       window.clearTimeout(checkTimer)
       checkTimer = window.setTimeout(checkText, CHECK_DELAY_MS)
     }
@@ -97,48 +103,28 @@ export function useJsonPanel(panelId: PanelId) {
       editorRef.current?.destroy()
       editorRef.current = null
     }
-  }, [panelId, checkText])
+  }, [panelId, checkText, trackTextChange])
 
   useEffect(() => {
     editorRef.current?.refreshTheme()
   }, [resolvedTheme])
 
-  const getText = useCallback(() => editorRef.current?.getText() ?? '', [])
-  const replaceText = useCallback((text: string) => editorRef.current?.replaceText(text), [])
   const showDifferences = useCallback(
     (differences: Difference[], activeDifference: Difference | null) =>
       editorRef.current?.showDifferences(differences, activeDifference),
     [],
   )
 
-  async function handleRewrite(action: RewriteAction, formatStyle: FormatStyle) {
-    const text = getText()
-    setIsRewriting(true)
-    try {
-      const rewrittenText = await jsonWorkerClient.rewrite(text, action, formatStyle)
-      if (getText() !== text) {
-        toast.info('The text changed in the meantime, so nothing was rewritten. Try again.')
-        return
-      }
-      if (rewrittenText !== text) replaceText(rewrittenText)
-    } catch (error) {
-      toast.error('Could not rewrite the JSON', { description: String(error) })
-    } finally {
-      setIsRewriting(false)
-    }
-  }
-
   return {
     containerRef,
     isReady,
-    isRewriting,
     mode,
     history,
     snapshot,
     getText,
     replaceText,
     showDifferences,
-    handleRewrite,
+    ...rewrite,
     handleModeChange: (newMode: ViewMode) => editorRef.current?.setMode(newMode),
     handleUndo: () => editorRef.current?.undo(),
     handleRedo: () => editorRef.current?.redo(),
