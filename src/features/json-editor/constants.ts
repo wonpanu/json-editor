@@ -1,3 +1,5 @@
+export const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/wonpanu'
+
 export const PANEL_ID = { LEFT: 'left', RIGHT: 'right' } as const
 export type PanelId = (typeof PANEL_ID)[keyof typeof PANEL_ID]
 
