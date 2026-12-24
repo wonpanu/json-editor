@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "json-editor",
+  "compatibility_date": "2026-12-01",
+  // Static files only: there is no Worker script, so nothing runs on a server.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}

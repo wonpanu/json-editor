@@ -1,0 +1,18 @@
+{
+  "status": "shipped",
+  "orderId": 1001,
+  "customer": {
+    "name": "สมชาย ใจดี",
+    "email": "somchai.j@example.com",
+    "address": { "city": "กรุงเทพ", "zip": "10110" }
+  },
+  "items": [
+    { "sku": "A-01", "name": "เสื้อยืด", "qty": 3, "price": 250 },
+    { "sku": "B-02", "name": "หมวก", "qty": 1, "price": 190 },
+    { "sku": "C-03", "name": "ถุงผ้า", "qty": 1, "price": 90 }
+  ],
+  "total": "1030",
+  "paid": true,
+  "coupon": null,
+  "tags": ["new", "online"]
+}
